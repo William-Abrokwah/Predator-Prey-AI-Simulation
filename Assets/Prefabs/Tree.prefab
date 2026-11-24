@@ -236,6 +236,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5505734616309173134}
   - component: {fileID: 6417524611740809517}
+  - component: {fileID: -5417429573598252193}
   m_Layer: 0
   m_Name: Tree
   m_TagString: Untagged
@@ -276,3 +277,16 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 1, z: 0}
   m_TimeToStationary: 0.5
+--- !u!114 &-5417429573598252193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7054629305781553997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72254eee4795b7b4fb117223c98ecf84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeObstacle
+  radius: 1

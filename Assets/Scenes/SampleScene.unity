@@ -431,6 +431,7 @@ GameObject:
   - component: {fileID: 747050967}
   - component: {fileID: 747050966}
   - component: {fileID: 747050970}
+  - component: {fileID: 747050971}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -562,8 +563,21 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 574c3583663bd5a40875aa0040e67efc, type: 2}
+  m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 0
+--- !u!114 &747050971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 747050965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 590c70b6aaa76144ab94180620114a1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayArea
+  edgeMargin: 2
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -679,6 +693,56 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8494316467247363309, guid: b947e997e04ce6447a271415a9541d55, type: 3}
   m_PrefabInstance: {fileID: 1033046088}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1079541563
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1079541564}
+  - component: {fileID: 1079541565}
+  m_Layer: 0
+  m_Name: TreeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1079541564
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1079541563}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 17.06518, y: 0, z: 7.01228}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1079541565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1079541563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d48b5fd2556155459250b1276522160, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeManager
+  treePrefab: {fileID: -5417429573598252193, guid: d5d7b86471e223040a0f562cbe0b2335, type: 3}
+  playArea: {fileID: 747050971}
+  minInitialTrees: 10
+  maxInitialTrees: 20
+  spacing: 1
+  maxPlacementAttempts: 100
 --- !u!1001 &1319451470
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -890,3 +954,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 747050969}
   - {fileID: 374165879}
+  - {fileID: 1079541564}
