@@ -997,8 +997,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemShop
   resourceManager: {fileID: 1806864439}
   treeManager: {fileID: 1079541565}
+  entityManager: {fileID: 1750664784}
   treeCost: 1
   treesPerPurchase: 3
+  mossPrefab: {fileID: 2164440801552428439, guid: a7fb63997aa60af4ab9d92acf761bc35, type: 3}
+  mossCost: 2
+  riflePrefab: {fileID: 4085233336444089023, guid: d1c201f7d3ec3934d9a5c5a09e3f8a8d, type: 3}
+  rifleCost: 4
 --- !u!4 &1870677198
 Transform:
   m_ObjectHideFlags: 0
