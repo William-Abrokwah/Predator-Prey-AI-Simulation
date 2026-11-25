@@ -738,11 +738,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeManager
   treePrefab: {fileID: -5417429573598252193, guid: d5d7b86471e223040a0f562cbe0b2335, type: 3}
-  playArea: {fileID: 747050971}
+  entityManager: {fileID: 1750664784}
   minInitialTrees: 10
   maxInitialTrees: 20
-  spacing: 1
-  maxPlacementAttempts: 100
 --- !u!1001 &1319451470
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -809,6 +807,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8494316467247363309, guid: b947e997e04ce6447a271415a9541d55, type: 3}
   m_PrefabInstance: {fileID: 1319451470}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1750664783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1750664785}
+  - component: {fileID: 1750664784}
+  m_Layer: 0
+  m_Name: EntityManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1750664784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1750664783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b901a122185a41249b63adfe663aed56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntitySpawner
+  playArea: {fileID: 747050971}
+  spacing: 1
+  maxPlacementAttempts: 100
+--- !u!4 &1750664785
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1750664783}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -35.28255, y: 0, z: -3.66961}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1787456204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1051,3 +1096,4 @@ SceneRoots:
   - {fileID: 1079541564}
   - {fileID: 1806864440}
   - {fileID: 1870677198}
+  - {fileID: 1750664785}
