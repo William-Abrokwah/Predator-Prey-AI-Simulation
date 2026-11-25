@@ -16,22 +16,27 @@ public class TreeManager : MonoBehaviour
     private readonly List<TreeObstacle> trees = new List<TreeObstacle>();
     public IReadOnlyList<TreeObstacle> Trees => trees;
 
-    void Start()
+    private void Start()
     {
         int n = Random.Range(minInitialTrees, maxInitialTrees + 1);
         SpawnTrees(n);
     }
 
-    public void SpawnTrees(int n) 
+    public int SpawnTrees(int n) 
     {
+        int spawned = 0;
         for (int i = 0; i < n; i++)
         {  
             TreeObstacle tree = TrySpawnTree();
             if (tree != null)
             {
                 trees.Add(tree);
+                spawned++;
             }
         }
+
+        // returns how many were placed
+        return spawned;
     }
 
     private TreeObstacle TrySpawnTree() 
@@ -63,7 +68,7 @@ public class TreeManager : MonoBehaviour
         return null;
     }
 
-    // Checks if a tree placed at the position would overlap with any existng tree
+    // Checks if a tree placed at the position would overlap with any existing tree
     private bool IsPositionFree(Vector3 position, float radius) 
     {
         foreach(TreeObstacle tree in trees) 
@@ -74,7 +79,7 @@ public class TreeManager : MonoBehaviour
             // Calculating minimum distance we want the spawned tree to have from other trees
             float minDistance = radius + tree.Radius + spacing;
 
-            // If distance between positions is less then the minimum distance. Not a valid position.
+            // If distance between positions is less than the minimum distance. Not a valid position.
             if (distance < minDistance) 
             {
                 return false;

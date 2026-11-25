@@ -29,8 +29,24 @@ public class ResourceManager : MonoBehaviour
         while (timer >= interval)
         {
             points++;
-            Debug.Log("Points: " + points);
             timer -= interval;
         }
+    }
+
+    // Checks if player can afford the cost
+    public bool CanAfford(int cost)
+    {
+        return points >= cost;
+    }
+
+    // Spend a given cost if the player can afford it
+    public void Spend(int cost)
+    {
+        if (points < cost)
+        {
+            Debug.LogError("Tried to spend " + cost + " with only " + points + " points.");
+            return;
+        }
+        points -= cost;
     }
 }
