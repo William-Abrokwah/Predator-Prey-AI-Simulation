@@ -12,7 +12,7 @@ public static class Steering
         // Desired velocity towards the target position
         Vector3 desiredVelocity = direction.normalized * maxSpeed;
 
-        // Steering force to needed reach desired velocity
+        // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;
         return steeringForce;
     }
@@ -27,7 +27,7 @@ public static class Steering
         // Desired velocity away the threat's position
         Vector3 desiredVelocity = direction.normalized * maxSpeed;
 
-        // Steering force to needed reach desired velocity
+        // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;
         return steeringForce;
     }

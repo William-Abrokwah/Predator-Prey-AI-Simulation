@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class Wolf : Entity
 {
+    [Header("References")]
+    [SerializeField] private PlayArea playArea;
+
     [Header("Movement")]
     [SerializeField] private float maxSpeed = 5f;
     [SerializeField] private float maxSteeringForce = 5f;
@@ -9,7 +12,14 @@ public class Wolf : Entity
     [Header("Wander")]
     [SerializeField] private float wanderRadius = 3f; // Radius of the circle in front of the wolf
     [SerializeField] private float wanderDistance = 2f; // Distance to circle's center
-    [SerializeField] private float wanderAngleChangeRate = 60f; // Max rate of change of the wander angle 
+    [SerializeField] private float wanderAngleChangeRate = 60f; // Max angle change rate of the wander angle (radians/s)
+
+    [Header("Boundary Avoidance")]
+    [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
+
+    [Header("Behaviour Weights")]
+    [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
+    [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
 
     // Current angle determining the wander target's position on the circle
     private float wanderAngle; // (radians)
@@ -26,8 +36,8 @@ public class Wolf : Entity
 
     private void Update()
     {
-        // Steering force from the wander behaviour
-        Vector3 steeringForce = Wander();
+        // Combine weighted steering forces from wander and boundary avoidance
+        Vector3 steeringForce = Wander() * wanderWeight + BoundaryAvoidance() * boundaryAvoidanceWeight;
 
         // Limit steering force's magnitude by maxSteeringForce
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
@@ -71,6 +81,49 @@ public class Wolf : Entity
 
         // Seeking force needed to move towards the position
         Vector3 steeringForce = Steering.Seek(transform.position, wanderTarget, velocity, maxSpeed);
+        return steeringForce;
+    }
+
+    // Steer away from the play area boundaries to keep the wolf within bounds
+    private Vector3 BoundaryAvoidance()
+    {
+        Bounds bounds = playArea.Bounds;
+        Vector3 position = transform.position;
+
+        // Direction pointing away from any edge we're too close to
+        Vector3 direction = Vector3.zero;
+
+        // Left and right edges
+        if (position.x < bounds.min.x + wallMargin)
+        {
+            direction.x = 1f; // Too close to left, move right
+        } 
+        else if (position.x > bounds.max.x - wallMargin)
+        {
+            direction.x = -1f; // Too close to right, move left
+        }
+
+        // Top and bottom edges
+        if (position.z > bounds.max.z - wallMargin)
+        {
+            direction.z = -1f; // Too close to top, move down
+        } 
+        else if (position.z < bounds.min.z + wallMargin)
+        {
+            direction.z = 1f; // Too close to bottom, move up
+        }
+
+        // If not near any edge, no force
+        if (direction == Vector3.zero)
+        {
+            return Vector3.zero;
+        }
+
+        // Desired velocity away from edges
+        Vector3 desiredVelocity = direction.normalized * maxSpeed;
+
+        // Steering force needed to reach desired velocity
+        Vector3 steeringForce = desiredVelocity - velocity;
         return steeringForce;
     }
 }
