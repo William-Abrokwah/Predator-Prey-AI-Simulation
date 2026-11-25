@@ -1217,7 +1217,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.3365607
+      value: 2.13
       objectReference: {fileID: 0}
     - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1225,7 +1225,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 23.62
+      value: -2.75
       objectReference: {fileID: 0}
     - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1260,8 +1260,20 @@ PrefabInstance:
       value: Wolf
       objectReference: {fileID: 0}
     - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: wanderRadius
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: wanderDistance
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: maxSteeringForce
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: wanderAngleChangeRate
+      value: 60
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
