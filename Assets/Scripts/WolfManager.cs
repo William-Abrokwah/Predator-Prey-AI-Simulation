@@ -58,4 +58,25 @@ public class WolfManager : MonoBehaviour
         Vector3 center = sum / wolves.Count;
         return center;
     }
+
+    public Vector3 GetPackAverageVelocity()
+    {
+        // No wolves left, so there is no pack velocity
+        if (wolves.Count == 0)
+        {
+            return Vector3.zero;
+        }
+
+        // Compute the sum of each wolf's velocity
+        Vector3 sum = Vector3.zero;
+        foreach (Wolf wolf in wolves)
+        {
+            sum += wolf.Velocity;
+        }
+
+        // The average velocity of all the wolves
+        Vector3 average = sum / wolves.Count;
+
+        return average;
+    }
 }

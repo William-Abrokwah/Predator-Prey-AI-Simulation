@@ -167,7 +167,7 @@ MonoBehaviour:
   maxSteeringForce: 5
   wanderRadius: 3
   wanderDistance: 2
-  wanderAngleChangeRate: 60
+  wanderAngleChangeRate: 20
   wallMargin: 3
   treeAvoidRange: 2
   wolfAvoidRange: 1.5
@@ -176,6 +176,7 @@ MonoBehaviour:
   treeAvoidanceWeight: 2
   wolfAvoidanceWeight: 2
   wolfCohesionWeight: 2
+  wolfAlignmentWeight: 2
   debugForceScale: 1
 --- !u!1 &2776026094293049696
 GameObject:

@@ -15,7 +15,7 @@ public class Wolf : Entity
     [Header("Wander")]
     [SerializeField] private float wanderRadius = 3f; // Radius of the circle in front of the wolf
     [SerializeField] private float wanderDistance = 2f; // Distance to circle's center
-    [SerializeField] private float wanderAngleChangeRate = 60f; // Max angle change rate of the wander angle (radians/s)
+    [SerializeField] private float wanderAngleChangeRate = 20f; // Max angle change rate of the wander angle (radians/s)
 
     [Header("Avoidance")]
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
@@ -28,6 +28,7 @@ public class Wolf : Entity
     [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
     [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
     [SerializeField] private float wolfCohesionWeight = 2f; // Effect of wolf cohesion on movement
+    [SerializeField] private float wolfAlignmentWeight = 2f; // Effect of wolf velocity alignment on movement
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -56,14 +57,15 @@ public class Wolf : Entity
     private void Update()
     {
         // Compute each weighted steering force
-        Vector3 wanderForce = Wander() * wanderWeight;
-        Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
+        Vector3 wanderForce = Wander(Color.red) * wanderWeight;
+        Vector3 boundaryForce = BoundaryAvoidance(Color.yellow) * boundaryAvoidanceWeight;
         Vector3 treeForce = EntityAvoidance(treeManager.Trees, treeAvoidRange, Color.green) * treeAvoidanceWeight;
         Vector3 wolfForce = EntityAvoidance(wolfManager.Wolves, wolfAvoidRange, Color.blue) * wolfAvoidanceWeight;
-        Vector3 wolfPackForce = WolfPackCohesion() * wolfCohesionWeight;
-        
+        Vector3 wolfCohesionForce = WolfPackCohesion(Color.cyan) * wolfCohesionWeight;
+        Vector3 wolfAlignmentForce = WolfPackAlignment(Color.magenta) * wolfAlignmentWeight;
+
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
-        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfPackForce;
+        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce + wolfAlignmentForce;
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -83,7 +85,7 @@ public class Wolf : Entity
     }
 
     // Seek a target that drifts around a circle in front of the wolf
-    private Vector3 Wander()
+    private Vector3 Wander(Color debugColour)
     {
         // Randomly adjust the wander angle over time
         wanderAngle += Random.Range(-wanderAngleChangeRate, wanderAngleChangeRate) * Time.deltaTime;
@@ -101,7 +103,7 @@ public class Wolf : Entity
         Vector3 wanderTarget = circleCenter + wanderTargetOffset;
 
         // Debug visual
-        Debug.DrawLine(transform.position, wanderTarget, Color.red);
+        Debug.DrawLine(transform.position, wanderTarget, debugColour);
 
         // Seeking force needed to move towards the position
         Vector3 steeringForce = Steering.Seek(transform.position, wanderTarget, velocity, maxSpeed);
@@ -109,7 +111,7 @@ public class Wolf : Entity
     }
 
     // Steer away from the play area boundaries to keep the wolf within bounds
-    private Vector3 BoundaryAvoidance()
+    private Vector3 BoundaryAvoidance(Color debugColour)
     {
         Bounds bounds = playArea.Bounds;
         Vector3 position = transform.position;
@@ -150,7 +152,7 @@ public class Wolf : Entity
         Vector3 steeringForce = desiredVelocity - velocity;
 
         // Debug visual
-        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.yellow);
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
 
         return steeringForce;
     }
@@ -211,7 +213,7 @@ public class Wolf : Entity
     }
 
     // Steer towards the pack's center when farther than PackRadius from it
-    private Vector3 WolfPackCohesion()
+    private Vector3 WolfPackCohesion(Color debugColour)
     {
         Vector3 center = wolfManager.GetPackCenter();
 
@@ -229,10 +231,32 @@ public class Wolf : Entity
         }
 
         // Debug visual
-        Debug.DrawLine(transform.position, center, Color.cyan);
+        Debug.DrawLine(transform.position, center, debugColour);
 
         // Seeking force needed to move towards the center of the pack
         Vector3 steeringForce = Steering.Seek(transform.position, center, velocity, maxSpeed);
+        return steeringForce;
+    }
+
+    // Steer to match the pack's average velocity, so the pack travels together
+    private Vector3 WolfPackAlignment(Color debugColour)
+    {
+        Vector3 averageVelocity = wolfManager.GetPackAverageVelocity();
+
+        // If the pack has no clear direction, alignment does nothing
+        if (averageVelocity.sqrMagnitude < 0.01f)
+        {
+            return Vector3.zero;
+        }
+
+        Vector3 desiredVelocity = averageVelocity.normalized * maxSpeed;
+
+        // Steering force needed to reach desired velocity
+        Vector3 steeringForce = desiredVelocity - velocity;
+
+        // Debug visual
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
+
         return steeringForce;
     }
 }
