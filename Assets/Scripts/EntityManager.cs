@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public class EntityManager : MonoBehaviour
 {   
     [SerializeField] private PlayArea playArea;
-    [SerializeField] private float spacing = 1f;
+    [SerializeField] private float spacing = 2f;
     [SerializeField] private int maxPlacementAttempts = 100;
 
     private readonly List<Entity> entities = new List<Entity>();

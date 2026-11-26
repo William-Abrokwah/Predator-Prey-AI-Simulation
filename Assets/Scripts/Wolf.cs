@@ -17,12 +17,15 @@ public class Wolf : Entity
 
     [Header("Avoidance")]
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
-    [SerializeField] private float treeAvoidRange = 3f; // Distance from a tree at which the wolf starts turning away
+    [SerializeField] private float treeAvoidRange = 2f; // Distance from a tree at which the wolf starts turning away
 
     [Header("Behaviour Weights")]
     [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
     [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
+
+    [Header("Debug")]
+    [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
 
     // Current angle determining the wander target's position on the circle
     private float wanderAngle; // (radians)
@@ -39,7 +42,7 @@ public class Wolf : Entity
 
     private void Update()
     {
-        // Computing each weighted steering force
+        // Compute each weighted steering force
         Vector3 wanderForce = Wander() * wanderWeight;
         Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
         Vector3 treeForce = TreeAvoidance() * treeAvoidanceWeight;
@@ -130,6 +133,10 @@ public class Wolf : Entity
 
         // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;
+
+        // Debug visual
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.yellow);
+
         return steeringForce;
     }
 
@@ -175,6 +182,10 @@ public class Wolf : Entity
 
         // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;
+
+        // Debug visual
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.green);
+
         return steeringForce;
     }
 }

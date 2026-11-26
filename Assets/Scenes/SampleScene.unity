@@ -1284,6 +1284,10 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: debugForceScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: maxSteeringForce
       value: 5
       objectReference: {fileID: 0}
@@ -1326,7 +1330,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntitySpawner
   playArea: {fileID: 747050971}
-  spacing: 1
+  spacing: 2
   maxPlacementAttempts: 100
 --- !u!4 &1750664785
 Transform:
