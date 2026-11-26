@@ -300,6 +300,7 @@ MonoBehaviour:
   caribouPrefab: {fileID: 5948388140513255111, guid: 4464047bae426c44eac089da1b74d51c, type: 3}
   entityManager: {fileID: 1750664784}
   wolfManager: {fileID: 229589294}
+  playArea: {fileID: 747050971}
   caribouCount: 2
 --- !u!1 &330585543
 GameObject:
@@ -745,7 +746,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 0}
+  m_NavMeshData: {fileID: 23800000, guid: 537bcb9c6e215df47b6a2f27d865e25f, type: 2}
   m_BuildHeightMesh: 0
 --- !u!114 &747050971
 MonoBehaviour:

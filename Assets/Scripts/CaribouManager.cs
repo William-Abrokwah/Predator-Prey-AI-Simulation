@@ -7,6 +7,7 @@ public class CaribouManager : MonoBehaviour
     [SerializeField] private Caribou caribouPrefab;
     [SerializeField] private EntityManager entityManager;
     [SerializeField] private WolfManager wolfManager;
+    [SerializeField] private PlayArea playArea;
 
     [Header("Spawning")]
     [SerializeField] private int caribouCount = 2;
@@ -28,7 +29,7 @@ public class CaribouManager : MonoBehaviour
             Caribou caribou = entityManager.TrySpawn(caribouPrefab, transform);
             if (caribou != null)
             {
-                caribou.Init(wolfManager);
+                caribou.Init(wolfManager, playArea);
                 caribous.Add(caribou);
             }
         }

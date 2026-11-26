@@ -1,25 +1,39 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 public class Caribou : Entity
 {
     // References set by Init
     private WolfManager wolfManager;
+    private PlayArea playArea;
 
     [Header("Energy")]
     [SerializeField] private float threatRadius = 8f;
     [SerializeField] private float energyLossPerWolfPerSecond = 0.02f; 
 
+    [Header("Movement")]
+    [SerializeField] private float arrivalDistance = 0.5f; // close enough to count as arrived
+
+    private NavMeshAgent agent;
     private float energy = 1f;
+    
     public float Energy => energy;
 
-    public void Init(WolfManager wolfManager)
+    public void Init(WolfManager wolfManager, PlayArea playArea)
     {
         this.wolfManager = wolfManager;
+        this.playArea = playArea;
+    }
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
     }
 
     private void Update()
     {
         DrainEnergy(); // Drains energy when wolves are nearby
+        TemporaryWander();
     }
 
     private void DrainEnergy()
@@ -44,5 +58,16 @@ public class Caribou : Entity
     {   
         // Add amount and keep energy between 0 and 1
         energy = Mathf.Clamp01(energy + amount); 
+    }
+
+    private void TemporaryWander()
+    {
+        // If path has been calculated, check if agent has arrived
+        bool arrived = !agent.pathPending && agent.remainingDistance < arrivalDistance;
+        if (arrived)
+        {
+            // If agent has arrived, set a new destination
+            agent.SetDestination(playArea.GetRandomPoint(Radius));
+        }
     }
 }
