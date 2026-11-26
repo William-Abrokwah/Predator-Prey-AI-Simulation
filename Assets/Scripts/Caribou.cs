@@ -12,7 +12,7 @@ public class Caribou : Entity
     private float energy = 1f;
     public float Energy => energy;
 
-    public private void Init(WolfManager wolfManager)
+    public void Init(WolfManager wolfManager)
     {
         this.wolfManager = wolfManager;
     }
