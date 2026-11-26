@@ -15,14 +15,35 @@ public class WolfManager : MonoBehaviour
     [Header("Wolf Pack")]
     [SerializeField] private float packRadius = 5f;  // Wolves try to stay within this radius of the pack center
 
+    [Header("Hunting")]
+    [SerializeField] private CaribouManager caribouManager;
+    [SerializeField] private float sightRange = 10f;  // How close a wolf needs to be to spot a caribou
+
+    private Caribou target;   // The caribou the pack is hunting, null while roaming
     private readonly List<Wolf> wolves = new List<Wolf>();
     
     public IReadOnlyList<Wolf> Wolves => wolves;
     public float PackRadius => packRadius;
+    public Caribou Target => target;
 
     private void Start()
     {
         SpawnWolves(wolfCount);
+    }
+
+    private void Update()
+    {
+        // Find target to hunt if target is null
+        if (target == null)
+        {
+            target = FindPrey();
+        }
+
+        // Debug line from from the pack to its target
+        if (target != null) 
+        {
+            Debug.DrawLine(GetPackCenter(), target.transform.position, Color.white);
+        }
     }
 
     // Spawns the wolf pack
@@ -78,5 +99,22 @@ public class WolfManager : MonoBehaviour
         Vector3 average = sum / wolves.Count;
 
         return average;
+    }
+
+    // Returns the first caribou within sightRange of any wolf, or null
+    private Caribou FindPrey()
+    {
+        foreach (Caribou caribou in caribouManager.Caribous)
+        {
+            foreach (Wolf wolf in wolves)
+            {
+                float distance = Vector3.Distance(wolf.transform.position, caribou.transform.position);
+                if (distance < sightRange)
+                {
+                    return caribou;
+                }
+            }
+        }
+        return null;
     }
 }
