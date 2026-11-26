@@ -27,6 +27,7 @@ public class Wolf : Entity
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
     [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
     [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
+    [SerializeField] private float wolfCohesionWeight = 2f; // Effect of wolf cohesion on movement
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -59,9 +60,10 @@ public class Wolf : Entity
         Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
         Vector3 treeForce = EntityAvoidance(treeManager.Trees, treeAvoidRange, Color.green) * treeAvoidanceWeight;
         Vector3 wolfForce = EntityAvoidance(wolfManager.Wolves, wolfAvoidRange, Color.blue) * wolfAvoidanceWeight;
+        Vector3 wolfPackForce = WolfPackCohesion() * wolfCohesionWeight;
         
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
-        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce;
+        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfPackForce;
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -205,6 +207,32 @@ public class Wolf : Entity
         // Debug visual
         Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
 
+        return steeringForce;
+    }
+
+    // Steer towards the pack's center when farther than PackRadius from it
+    private Vector3 WolfPackCohesion()
+    {
+        Vector3 center = wolfManager.GetPackCenter();
+
+        // Direction pointing from the wolf to the pack's center
+        Vector3 towardsPackCenter = center - transform.position;
+        towardsPackCenter.y = 0f;
+        
+        // Distance between the wolf and the pack's center
+        float distance = towardsPackCenter.magnitude;
+
+        // If within range of pack, no cohesion force
+        if (distance < wolfManager.PackRadius)
+        {
+            return Vector3.zero;
+        }
+
+        // Debug visual
+        Debug.DrawLine(transform.position, center, Color.cyan);
+
+        // Seeking force needed to move towards the center of the pack
+        Vector3 steeringForce = Steering.Seek(transform.position, center, velocity, maxSpeed);
         return steeringForce;
     }
 }

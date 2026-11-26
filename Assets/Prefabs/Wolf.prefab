@@ -164,6 +164,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Wolf
   radius: 1
   maxSpeed: 5
+  maxSteeringForce: 5
+  wanderRadius: 3
+  wanderDistance: 2
+  wanderAngleChangeRate: 60
+  wallMargin: 3
+  treeAvoidRange: 2
+  wolfAvoidRange: 1.5
+  wanderWeight: 1
+  boundaryAvoidanceWeight: 3
+  treeAvoidanceWeight: 2
+  wolfAvoidanceWeight: 2
+  wolfCohesionWeight: 2
+  debugForceScale: 1
 --- !u!1 &2776026094293049696
 GameObject:
   m_ObjectHideFlags: 0
