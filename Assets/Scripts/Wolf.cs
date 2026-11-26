@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class Wolf : Entity
 {
@@ -56,8 +57,8 @@ public class Wolf : Entity
         // Compute each weighted steering force
         Vector3 wanderForce = Wander() * wanderWeight;
         Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
-        Vector3 treeForce = TreeAvoidance() * treeAvoidanceWeight;
-        Vector3 wolfForce = WolfAvoidance() * wolfAvoidanceWeight;
+        Vector3 treeForce = EntityAvoidance(treeManager.Trees, treeAvoidRange, Color.green) * treeAvoidanceWeight;
+        Vector3 wolfForce = EntityAvoidance(wolfManager.Wolves, wolfAvoidRange, Color.blue) * wolfAvoidanceWeight;
         
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
         Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce;
@@ -152,106 +153,57 @@ public class Wolf : Entity
         return steeringForce;
     }
 
-    // Steer away from nearby trees with closer trees pushing harder
-    // Returns zero if no tree is within treeAvoidRange
-    private Vector3 TreeAvoidance()
+    // Steer away from nearby entities with closer entities pushing harder
+    // Returns zero if no entity is within avoidRange
+    private Vector3 EntityAvoidance(IReadOnlyList<Entity> entities, float avoidRange, Color debugColour)
     {
         Vector3 avoidanceDirection = Vector3.zero;
 
-        foreach (TreeObstacle tree in treeManager.Trees)
+        foreach (Entity entity in entities)
         {
-            // Direction pointing from the tree to the wolf
-            Vector3 awayFromTree = transform.position - tree.transform.position;
-            awayFromTree.y = 0f;
-            
-            // Distance between the two center positions
-            float centerDistance = awayFromTree.magnitude;
-
-            // Gap between the two circle edges (0 = touching, negative = overlapping)
-            float edgeGap = centerDistance - this.Radius - tree.Radius;
-
-            // Skip tree if far enough away
-            if (edgeGap > treeAvoidRange)
+            // Skip itself if in list
+            if (entity == this)
             {
                 continue;
             }
 
-            // 1 when touching the tree and 0 at treeAvoidRange
-            float pushStrength = 1f - Mathf.Clamp01(edgeGap / treeAvoidRange);
+            // Direction pointing from the other entity to this wolf
+            Vector3 awayFromEntity = transform.position - entity.transform.position;
+            awayFromEntity.y = 0f;
+            
+            // Distance between the two center positions
+            float centerDistance = awayFromEntity.magnitude;
 
-            // Add this tree's push to the total
-            avoidanceDirection += awayFromTree.normalized * pushStrength;
+            // Gap between the two circle edges (0 = touching, negative = overlapping)
+            float edgeGap = centerDistance - this.Radius - entity.Radius;
+
+            // Skip entity if far enough away
+            if (edgeGap > avoidRange)
+            {
+                continue;
+            }
+
+            // 1 when touching the entity and 0 at avoidRange
+            float pushStrength = 1f - Mathf.Clamp01(edgeGap / avoidRange);
+
+            // Add this entity's push to the total
+            avoidanceDirection += awayFromEntity.normalized * pushStrength;
         }
 
-        // No tree in range, so no avoidance force
+        // No entity in range, so no avoidance force
         if (avoidanceDirection == Vector3.zero)
         {
             return Vector3.zero;
         }
 
-        // Desired velocity away from trees
+        // Desired velocity away from entities
         Vector3 desiredVelocity = avoidanceDirection.normalized * maxSpeed;
 
         // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;
 
         // Debug visual
-        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.green);
-
-        return steeringForce;
-    }
-
-    // Steer away from nearby wolves with closer wolves pushing harder
-    // Returns zero if no wolf is within wolfAvoidRange
-    private Vector3 WolfAvoidance()
-    {
-        Vector3 avoidanceDirection = Vector3.zero;
-
-        foreach (Wolf wolf in wolfManager.Wolves)
-        {
-            // Skip itself
-            if (wolf == this)
-            {
-                continue;
-            }
-
-            // Direction pointing from the other wolf to this wolf
-            Vector3 awayFromWolf = transform.position - wolf.transform.position;
-            awayFromWolf.y = 0f;
-            
-            // Distance between the two center positions
-            float centerDistance = awayFromWolf.magnitude;
-
-            // Gap between the two circle edges (0 = touching, negative = overlapping)
-            float edgeGap = centerDistance - this.Radius - wolf.Radius;
-
-            // Skip wolf if far enough away
-            if (edgeGap > wolfAvoidRange)
-            {
-                continue;
-            }
-
-            // 1 when touching the wolf and 0 at wolfAvoidRange
-            float pushStrength = 1f - Mathf.Clamp01(edgeGap / wolfAvoidRange);
-
-            // Add this wolf's push to the total
-            avoidanceDirection += awayFromWolf.normalized * pushStrength;
-        }
-
-        // No wolf in range, so no avoidance force
-        if (avoidanceDirection == Vector3.zero)
-        {
-            return Vector3.zero;
-        }
-
-        // Desired velocity away from wolves
-        Vector3 desiredVelocity = avoidanceDirection.normalized * maxSpeed;
-
-        // Steering force needed to reach desired velocity
-        Vector3 steeringForce = desiredVelocity - velocity;
-
-        // Debug visual
-        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.blue);
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
 
         return steeringForce;
     }
