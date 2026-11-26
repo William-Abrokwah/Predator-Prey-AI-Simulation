@@ -27,6 +27,12 @@ public class EntityManager : MonoBehaviour
         return entity;
     }
 
+    // Removes an entity from the tracking list
+    public void Unregister(Entity entity)
+    {
+        entities.Remove(entity);
+    }
+
     private Vector3? FindFreePosition(float radius)
     {
         for (int attempt = 0; attempt < maxPlacementAttempts; attempt++)

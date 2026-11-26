@@ -251,6 +251,7 @@ MonoBehaviour:
   playArea: {fileID: 747050971}
   treeManager: {fileID: 1079541565}
   wolfCount: 8
+  packRadius: 5
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
