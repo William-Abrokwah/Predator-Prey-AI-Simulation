@@ -153,6 +153,7 @@ Transform:
   - {fileID: 1806864440}
   - {fileID: 1870677198}
   - {fileID: 1750664785}
+  - {fileID: 229589293}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &189615771
@@ -201,6 +202,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   resourceManager: {fileID: 1806864439}
   pointsText: {fileID: 771282026}
+--- !u!1 &229589292
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 229589293}
+  - component: {fileID: 229589294}
+  m_Layer: 0
+  m_Name: WolfManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &229589293
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229589292}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 32305804}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &229589294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229589292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c82df8879096974691e0e629bb7d41e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WolfManager
+  wolfPrefab: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+  entityManager: {fileID: 1750664784}
+  playArea: {fileID: 747050971}
+  treeManager: {fileID: 1079541565}
+  wolfCount: 8
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1207,99 +1257,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1666529694
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 2.13
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.00000020926973
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -2.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1406885066180542662, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2105267967584013844, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: m_Name
-      value: Wolf
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: playArea
-      value: 
-      objectReference: {fileID: 747050971}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: wallMargin
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: treeManager
-      value: 
-      objectReference: {fileID: 1079541565}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: wanderRadius
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: treeAvoidRange
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: wanderDistance
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: debugForceScale
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: maxSteeringForce
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
-      propertyPath: wanderAngleChangeRate
-      value: 60
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
 --- !u!1 &1750664783
 GameObject:
   m_ObjectHideFlags: 0
@@ -1594,4 +1551,3 @@ SceneRoots:
   - {fileID: 933931988}
   - {fileID: 1362392023}
   - {fileID: 32305804}
-  - {fileID: 1666529694}

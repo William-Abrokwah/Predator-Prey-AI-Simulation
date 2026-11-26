@@ -2,9 +2,10 @@ using UnityEngine;
 
 public class Wolf : Entity
 {
-    [Header("References")]
-    [SerializeField] private PlayArea playArea;
-    [SerializeField] private TreeManager treeManager;
+    // References set by Init
+    private PlayArea playArea;
+    private TreeManager treeManager;
+    private WolfManager wolfManager;
 
     [Header("Movement")]
     [SerializeField] private float maxSpeed = 5f;
@@ -18,11 +19,13 @@ public class Wolf : Entity
     [Header("Avoidance")]
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
     [SerializeField] private float treeAvoidRange = 2f; // Distance from a tree at which the wolf starts turning away
+    [SerializeField] private float wolfAvoidRange = 1.5f; // Distance from another wolf at which the wolf starts turning away
 
     [Header("Behaviour Weights")]
     [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
     [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
+    [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -32,6 +35,14 @@ public class Wolf : Entity
 
     private Vector3 velocity;
     public Vector3 Velocity => velocity;
+
+    // Called by WolfManager after spawning
+    public void Init(PlayArea playArea, TreeManager treeManager, WolfManager wolfManager)
+    {
+        this.playArea = playArea;
+        this.treeManager = treeManager;
+        this.wolfManager = wolfManager;
+    }
 
     private void Start()
     {
@@ -46,9 +57,10 @@ public class Wolf : Entity
         Vector3 wanderForce = Wander() * wanderWeight;
         Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
         Vector3 treeForce = TreeAvoidance() * treeAvoidanceWeight;
+        Vector3 wolfForce = WolfAvoidance() * wolfAvoidanceWeight;
         
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
-        Vector3 steeringForce = wanderForce + boundaryForce + treeForce;
+        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce;
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -185,6 +197,61 @@ public class Wolf : Entity
 
         // Debug visual
         Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.green);
+
+        return steeringForce;
+    }
+
+    // Steer away from nearby wolves with closer wolves pushing harder
+    // Returns zero if no wolf is within wolfAvoidRange
+    private Vector3 WolfAvoidance()
+    {
+        Vector3 avoidanceDirection = Vector3.zero;
+
+        foreach (Wolf wolf in wolfManager.Wolves)
+        {
+            // Skip itself
+            if (wolf == this)
+            {
+                continue;
+            }
+
+            // Direction pointing from the other wolf to this wolf
+            Vector3 awayFromWolf = transform.position - wolf.transform.position;
+            awayFromWolf.y = 0f;
+            
+            // Distance between the two center positions
+            float centerDistance = awayFromWolf.magnitude;
+
+            // Gap between the two circle edges (0 = touching, negative = overlapping)
+            float edgeGap = centerDistance - this.Radius - wolf.Radius;
+
+            // Skip wolf if far enough away
+            if (edgeGap > wolfAvoidRange)
+            {
+                continue;
+            }
+
+            // 1 when touching the wolf and 0 at wolfAvoidRange
+            float pushStrength = 1f - Mathf.Clamp01(edgeGap / wolfAvoidRange);
+
+            // Add this wolf's push to the total
+            avoidanceDirection += awayFromWolf.normalized * pushStrength;
+        }
+
+        // No wolf in range, so no avoidance force
+        if (avoidanceDirection == Vector3.zero)
+        {
+            return Vector3.zero;
+        }
+
+        // Desired velocity away from wolves
+        Vector3 desiredVelocity = avoidanceDirection.normalized * maxSpeed;
+
+        // Steering force needed to reach desired velocity
+        Vector3 steeringForce = desiredVelocity - velocity;
+
+        // Debug visual
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, Color.blue);
 
         return steeringForce;
     }
