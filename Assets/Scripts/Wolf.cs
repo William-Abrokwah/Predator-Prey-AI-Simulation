@@ -16,19 +16,23 @@ public class Wolf : Entity
     [SerializeField] private float wanderRadius = 3f; // Radius of the circle in front of the wolf
     [SerializeField] private float wanderDistance = 2f; // Distance to circle's center
     [SerializeField] private float wanderAngleChangeRate = 20f; // Max angle change rate of the wander angle (radians/s)
+    [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
 
     [Header("Avoidance")]
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
     [SerializeField] private float treeAvoidRange = 2f; // Distance from a tree at which the wolf starts turning away
     [SerializeField] private float wolfAvoidRange = 1.5f; // Distance from another wolf at which the wolf starts turning away
-
-    [Header("Behaviour Weights")]
-    [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
     [SerializeField] private float treeAvoidanceWeight = 3f; // Effect of tree avoidance on movement
     [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
+
+    [Header("Wolf Pack")]
     [SerializeField] private float wolfCohesionWeight = 2f; // Effect of wolf cohesion on movement
     [SerializeField] private float wolfAlignmentWeight = 2f; // Effect of wolf velocity alignment on movement
+
+    [Header("Hunting")]
+    [SerializeField] private float safeDistanceBuffer = 1f; // Wolf only moves closer or backs off when more than this far from the safe distance
+    [SerializeField] private float followWeight = 2f; // Effect of following prey on movement
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -57,7 +61,17 @@ public class Wolf : Entity
     private void Update()
     {
         // Compute each weighted steering force
-        Vector3 wanderForce = Wander(Color.red) * wanderWeight;
+        Vector3 wanderForce = Vector3.zero;
+        Vector3 followForce = Vector3.zero;
+        if (wolfManager.Target == null)
+        {
+            wanderForce = Wander(Color.red) * wanderWeight;
+        }
+        else
+        {
+            followForce = FollowPrey(Color.white) * followWeight;
+        }
+
         Vector3 boundaryForce = BoundaryAvoidance(Color.yellow) * boundaryAvoidanceWeight;
         Vector3 treeForce = EntityAvoidance(treeManager.Trees, treeAvoidRange, Color.green) * treeAvoidanceWeight;
         Vector3 wolfForce = EntityAvoidance(wolfManager.Wolves, wolfAvoidRange, Color.blue) * wolfAvoidanceWeight;
@@ -65,7 +79,7 @@ public class Wolf : Entity
         Vector3 wolfAlignmentForce = WolfPackAlignment(Color.magenta) * wolfAlignmentWeight;
 
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
-        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce + wolfAlignmentForce;
+        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce + wolfAlignmentForce + followForce;
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -257,6 +271,29 @@ public class Wolf : Entity
         // Debug visual
         Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
 
+        return steeringForce;
+    }
+
+    // Steer to follow prey from a safe distance
+    private Vector3 FollowPrey(Color debugColour)
+    {
+        Vector3 preyPosition = wolfManager.Target.transform.position;
+        float distance = Vector3.Distance(transform.position, preyPosition);
+
+        float safeDistance = wolfManager.GetSafeDistance();
+
+        // Approach if too far, and back off if too close. If neither, no force.
+        Vector3 steeringForce = Vector3.zero;
+        if (distance > safeDistance + safeDistanceBuffer)
+        {
+            steeringForce = Steering.Seek(transform.position, preyPosition, velocity, maxSpeed);
+        }
+        else if (distance < safeDistance - safeDistanceBuffer)
+        {
+            steeringForce = Steering.Flee(transform.position, preyPosition, velocity, maxSpeed);
+        }
+
+        Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
         return steeringForce;
     }
 }
