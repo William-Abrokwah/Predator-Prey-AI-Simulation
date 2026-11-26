@@ -21,13 +21,17 @@ public class WolfManager : MonoBehaviour
     [SerializeField] private float minSafeDistance = 3f;  // Distance pack keeps from an exhausted caribou
     [SerializeField] private float extraSafeDistance = 9f; // Extra distance the pack keeps from a full-energy caribou
 
+    // What the pack is currently doing
+    public enum HuntState { Roaming, Following, Surrounding }
 
     private Caribou target;   // The caribou the pack is hunting, null while roaming
     private readonly List<Wolf> wolves = new List<Wolf>();
-    
+    private HuntState state = HuntState.Roaming; // The pack begins in a roaming state
+
     public IReadOnlyList<Wolf> Wolves => wolves;
     public float PackRadius => packRadius;
     public Caribou Target => target;
+    public HuntState State => state;
 
     private void Start()
     {
@@ -40,6 +44,20 @@ public class WolfManager : MonoBehaviour
         if (target == null)
         {
             target = FindPrey();
+        }
+
+        // Decide what pack is doing this frame
+        if (target == null)
+        {
+            state = HuntState.Roaming;
+        }
+        else if (target.IsMoving)
+        {
+            state = HuntState.Following;
+        }
+        else
+        {
+            state = HuntState.Surrounding;
         }
 
         // Debug line from the pack to its target

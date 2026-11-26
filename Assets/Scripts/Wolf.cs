@@ -32,7 +32,7 @@ public class Wolf : Entity
 
     [Header("Hunting")]
     [SerializeField] private float safeDistanceBuffer = 1f; // Wolf only moves closer or backs off when more than this far from the safe distance
-    [SerializeField] private float followWeight = 2f; // Effect of following prey on movement
+    [SerializeField] private float followWeight = 2.5f; // Effect of following prey on movement
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -63,11 +63,11 @@ public class Wolf : Entity
         // Compute each weighted steering force
         Vector3 wanderForce = Vector3.zero;
         Vector3 followForce = Vector3.zero;
-        if (wolfManager.Target == null)
+        if (wolfManager.State == WolfManager.HuntState.Roaming)
         {
             wanderForce = Wander(Color.red) * wanderWeight;
         }
-        else
+        else if (wolfManager.State == WolfManager.HuntState.Following)
         {
             followForce = FollowPrey(Color.white) * followWeight;
         }
@@ -92,7 +92,7 @@ public class Wolf : Entity
         transform.position += velocity * Time.deltaTime;
 
         // Rotate to face the direction we're moving
-        if (velocity.sqrMagnitude > 0.01f)
+        if (velocity.magnitude > 0.01f)
         {
             transform.forward = velocity.normalized;
         }
@@ -258,7 +258,7 @@ public class Wolf : Entity
         Vector3 averageVelocity = wolfManager.GetPackAverageVelocity();
 
         // If the pack has no clear direction, alignment does nothing
-        if (averageVelocity.sqrMagnitude < 0.01f)
+        if (averageVelocity.magnitude < 0.01f)
         {
             return Vector3.zero;
         }

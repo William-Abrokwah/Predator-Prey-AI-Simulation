@@ -13,11 +13,14 @@ public class Caribou : Entity
 
     [Header("Movement")]
     [SerializeField] private float arrivalDistance = 0.5f; // close enough to count as arrived
+    [SerializeField] private float idleTime = 3f; // seconds to stand still after reaching a destination
 
     private NavMeshAgent agent;
     private float energy = 1f;
+    private float idleTimer;   // time left before picking the next destination
     
     public float Energy => energy;
+    public bool IsMoving => agent.velocity.magnitude > 0.05f;
 
     public void Init(WolfManager wolfManager, PlayArea playArea)
     {
@@ -62,12 +65,17 @@ public class Caribou : Entity
 
     private void TemporaryWander()
     {
-        // If path has been calculated, check if agent has arrived
+        // If path has been calculated, check if agent has arrived and set a new destination
         bool arrived = !agent.pathPending && agent.remainingDistance < arrivalDistance;
         if (arrived)
         {
-            // If agent has arrived, set a new destination
-            agent.SetDestination(playArea.GetRandomPoint(Radius));
+            idleTimer -= Time.deltaTime;
+            if (idleTimer <= 0f)
+            {
+                agent.SetDestination(playArea.GetRandomPoint(Radius));
+                idleTimer = idleTime;
+            }
+
         }
     }
 }
