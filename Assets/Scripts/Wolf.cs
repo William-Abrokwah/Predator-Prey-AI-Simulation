@@ -25,7 +25,7 @@ public class Wolf : Entity
     [Header("Behaviour Weights")]
     [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
-    [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
+    [SerializeField] private float treeAvoidanceWeight = 3f; // Effect of tree avoidance on movement
     [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
     [SerializeField] private float wolfCohesionWeight = 2f; // Effect of wolf cohesion on movement
     [SerializeField] private float wolfAlignmentWeight = 2f; // Effect of wolf velocity alignment on movement

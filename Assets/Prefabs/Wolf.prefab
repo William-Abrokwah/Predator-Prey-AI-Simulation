@@ -173,7 +173,7 @@ MonoBehaviour:
   wolfAvoidRange: 1.5
   wanderWeight: 1
   boundaryAvoidanceWeight: 3
-  treeAvoidanceWeight: 2
+  treeAvoidanceWeight: 3
   wolfAvoidanceWeight: 2
   wolfCohesionWeight: 2
   wolfAlignmentWeight: 2
