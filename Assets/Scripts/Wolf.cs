@@ -4,6 +4,7 @@ public class Wolf : Entity
 {
     [Header("References")]
     [SerializeField] private PlayArea playArea;
+    [SerializeField] private TreeManager treeManager;
 
     [Header("Movement")]
     [SerializeField] private float maxSpeed = 5f;
@@ -14,12 +15,14 @@ public class Wolf : Entity
     [SerializeField] private float wanderDistance = 2f; // Distance to circle's center
     [SerializeField] private float wanderAngleChangeRate = 60f; // Max angle change rate of the wander angle (radians/s)
 
-    [Header("Boundary Avoidance")]
+    [Header("Avoidance")]
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
+    [SerializeField] private float treeAvoidRange = 3f; // Distance from a tree at which the wolf starts turning away
 
     [Header("Behaviour Weights")]
     [SerializeField] private float wanderWeight = 1f; // Effect of wander behaviour on movement
     [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
+    [SerializeField] private float treeAvoidanceWeight = 2f; // Effect of tree avoidance on movement
 
     // Current angle determining the wander target's position on the circle
     private float wanderAngle; // (radians)
@@ -36,10 +39,13 @@ public class Wolf : Entity
 
     private void Update()
     {
-        // Combine weighted steering forces from wander and boundary avoidance
-        Vector3 steeringForce = Wander() * wanderWeight + BoundaryAvoidance() * boundaryAvoidanceWeight;
-
-        // Limit steering force's magnitude by maxSteeringForce
+        // Computing each weighted steering force
+        Vector3 wanderForce = Wander() * wanderWeight;
+        Vector3 boundaryForce = BoundaryAvoidance() * boundaryAvoidanceWeight;
+        Vector3 treeForce = TreeAvoidance() * treeAvoidanceWeight;
+        
+        // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
+        Vector3 steeringForce = wanderForce + boundaryForce + treeForce;
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -90,37 +96,82 @@ public class Wolf : Entity
         Bounds bounds = playArea.Bounds;
         Vector3 position = transform.position;
 
-        // Direction pointing away from any edge we're too close to
-        Vector3 direction = Vector3.zero;
+        // Direction pointing away from any boundary edge we're too close to
+        Vector3 awayFromEdge = Vector3.zero;
 
         // Left and right edges
         if (position.x < bounds.min.x + wallMargin)
         {
-            direction.x = 1f; // Too close to left, move right
+            awayFromEdge.x = 1f; // Too close to left, move right
         } 
         else if (position.x > bounds.max.x - wallMargin)
         {
-            direction.x = -1f; // Too close to right, move left
+            awayFromEdge.x = -1f; // Too close to right, move left
         }
 
         // Top and bottom edges
         if (position.z > bounds.max.z - wallMargin)
         {
-            direction.z = -1f; // Too close to top, move down
+            awayFromEdge.z = -1f; // Too close to top, move down
         } 
         else if (position.z < bounds.min.z + wallMargin)
         {
-            direction.z = 1f; // Too close to bottom, move up
+            awayFromEdge.z = 1f; // Too close to bottom, move up
         }
 
         // If not near any edge, no force
-        if (direction == Vector3.zero)
+        if (awayFromEdge == Vector3.zero)
         {
             return Vector3.zero;
         }
 
         // Desired velocity away from edges
-        Vector3 desiredVelocity = direction.normalized * maxSpeed;
+        Vector3 desiredVelocity = awayFromEdge.normalized * maxSpeed;
+
+        // Steering force needed to reach desired velocity
+        Vector3 steeringForce = desiredVelocity - velocity;
+        return steeringForce;
+    }
+
+    // Steer away from nearby trees with closer trees pushing harder
+    // Returns zero if no tree is within treeAvoidRange
+    private Vector3 TreeAvoidance()
+    {
+        Vector3 avoidanceDirection = Vector3.zero;
+
+        foreach (TreeObstacle tree in treeManager.Trees)
+        {
+            // Direction pointing from the tree to the wolf
+            Vector3 awayFromTree = transform.position - tree.transform.position;
+            awayFromTree.y = 0f;
+            
+            // Distance between the two center positions
+            float centerDistance = awayFromTree.magnitude;
+
+            // Gap between the two circle edges (0 = touching, negative = overlapping)
+            float edgeGap = centerDistance - this.Radius - tree.Radius;
+
+            // Skip tree if far enough away
+            if (edgeGap > treeAvoidRange)
+            {
+                continue;
+            }
+
+            // 1 when touching the tree and 0 at treeAvoidRange
+            float pushStrength = 1f - Mathf.Clamp01(edgeGap / treeAvoidRange);
+
+            // Add this tree's push to the total
+            avoidanceDirection += awayFromTree.normalized * pushStrength;
+        }
+
+        // No tree in range, so no avoidance force
+        if (avoidanceDirection == Vector3.zero)
+        {
+            return Vector3.zero;
+        }
+
+        // Desired velocity away from trees
+        Vector3 desiredVelocity = avoidanceDirection.normalized * maxSpeed;
 
         // Steering force needed to reach desired velocity
         Vector3 steeringForce = desiredVelocity - velocity;

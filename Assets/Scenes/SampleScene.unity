@@ -1268,8 +1268,16 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: treeManager
+      value: 
+      objectReference: {fileID: 1079541565}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: wanderRadius
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
+      propertyPath: treeAvoidRange
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2828020823191041321, guid: f9a9aa683767d174c94b79519c9d1987, type: 3}
       propertyPath: wanderDistance

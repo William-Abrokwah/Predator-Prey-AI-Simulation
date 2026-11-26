@@ -46,7 +46,7 @@ public class EntityManager : MonoBehaviour
     // Checks if entity's position would overlap with any other existing entity
     private bool IsPositionFree(Vector3 position, float radius) 
     {
-        foreach(Entity entity in entities) 
+        foreach (Entity entity in entities) 
         {
             // Determining the distance between the position and an existing entity's position
             float distance = Vector3.Distance(position, entity.transform.position);
