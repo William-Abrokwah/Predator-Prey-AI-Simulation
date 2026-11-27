@@ -467,7 +467,7 @@ GameObject:
   - component: {fileID: 33917428905178676}
   - component: {fileID: 4064196443680156335}
   - component: {fileID: 3145708584517293741}
-  - component: {fileID: 8398143517535558756}
+  - component: {fileID: 373555184605782467}
   - component: {fileID: 4227922777707415835}
   - component: {fileID: 3641717206654883656}
   - component: {fileID: 7327223578696125177}
@@ -563,7 +563,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoToMossAction
   cost: 2
---- !u!114 &8398143517535558756
+--- !u!114 &373555184605782467
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -572,7 +572,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8351289024328961165}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d980150fc2fdbe459c4ad1aa39c845a, type: 3}
+  m_Script: {fileID: 11500000, guid: fd5aaaced3c421a41bfc1780ed6a5ecd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EatMossAction
   cost: 1
