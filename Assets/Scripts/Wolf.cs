@@ -34,6 +34,7 @@ public class Wolf : Entity
     [SerializeField] private float safeDistanceBuffer = 1f; // Wolf only moves closer or backs off when more than this far from the safe distance
     [SerializeField] private float followWeight = 2.5f; // Effect of following prey on movement
     [SerializeField] private float surroundWeight = 2f; // Effect of surrounding prey on movement
+    [SerializeField] private float attackWeight = 3f;   // Effect of attacking the prey on movement
     [SerializeField] private float surroundSlowingRadius = 3f; // Wolf starts slowing down this close to the surround position
 
     [Header("Debug")]
@@ -68,8 +69,13 @@ public class Wolf : Entity
         Vector3 surroundForce = Vector3.zero;
         Vector3 wolfCohesionForce = Vector3.zero;
         Vector3 wolfAlignmentForce = Vector3.zero;
+        Vector3 attackForce = Vector3.zero;
 
-        if (wolfManager.State == WolfManager.HuntState.Surrounding)
+        if (wolfManager.State == WolfManager.HuntState.Attacking)
+        {
+            attackForce = AttackPrey(Color.red) * attackWeight;
+        }
+        else if (wolfManager.State == WolfManager.HuntState.Surrounding)
         {
             surroundForce = SurroundPrey(Color.white) * surroundWeight;
         }
@@ -94,8 +100,8 @@ public class Wolf : Entity
 
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
         Vector3 steeringForce = 
-            wanderForce + boundaryForce + treeForce + wolfForce 
-            + wolfCohesionForce + wolfAlignmentForce + followForce + surroundForce;
+            wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce 
+            + wolfAlignmentForce + followForce + surroundForce + attackForce;
 
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
@@ -320,5 +326,13 @@ public class Wolf : Entity
         Vector3 surroundPosition = wolfManager.GetSurroundPosition(this);
         Debug.DrawLine(transform.position, surroundPosition, debugColour);
         return Steering.Arrive(transform.position, surroundPosition, velocity, maxSpeed, surroundSlowingRadius);
+    }
+
+    // Charge straight at the prey
+    private Vector3 AttackPrey(Color debugColour)
+    {
+        Vector3 preyPosition = wolfManager.Target.transform.position;
+        Debug.DrawLine(transform.position, preyPosition, debugColour);
+        return Steering.Seek(transform.position, preyPosition, velocity, maxSpeed);
     }
 }

@@ -20,9 +20,11 @@ public class WolfManager : MonoBehaviour
     [SerializeField] private float sightRange = 10f;  // How close a wolf needs to be to spot a caribou
     [SerializeField] private float minSafeDistance = 3f;  // Distance pack keeps from an exhausted caribou
     [SerializeField] private float extraSafeDistance = 9f; // Extra distance the pack keeps from a full-energy caribou
+    [SerializeField] private float attackEnergyThreshold = 0.15f; // Pack attacks once the prey's energy is at or below this
+    [SerializeField] private float killReach = 0.3f; // Gap between wolf and prey that still counts as contact
 
     // What the pack is currently doing
-    public enum HuntState { Roaming, Following, Surrounding }
+    public enum HuntState { Roaming, Following, Surrounding, Attacking }
 
     private Caribou target;   // The caribou the pack is hunting, null while roaming
     private readonly List<Wolf> wolves = new List<Wolf>();
@@ -46,10 +48,21 @@ public class WolfManager : MonoBehaviour
             target = FindPrey();
         }
 
+        // Consume the prey if any wolf has reached it while attacking
+        if (state == HuntState.Attacking && target != null && IsAnyWolfTouching(target))
+        {
+            caribouManager.Kill(target);
+            target = null;
+        }
+
         // Decide what pack is doing this frame
         if (target == null)
         {
             state = HuntState.Roaming;
+        }
+        else if (target.Energy <= attackEnergyThreshold)
+        {
+            state = HuntState.Attacking;
         }
         else if (target.IsMoving)
         {
@@ -114,6 +127,20 @@ public class WolfManager : MonoBehaviour
         // Circle radius is the current safe distance
         Vector3 surroundOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * GetSafeDistance();
         return target.transform.position + surroundOffset;
+    }
+
+    // True if any wolf's circle touches the given caribou's circle (plus killReach)
+    private bool IsAnyWolfTouching(Caribou caribou)
+    {
+        foreach (Wolf wolf in wolves)
+        {
+            float distance = Vector3.Distance(wolf.transform.position, caribou.transform.position);
+            if (distance < wolf.Radius + caribou.Radius + killReach)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Vector3 GetPackCenter()
