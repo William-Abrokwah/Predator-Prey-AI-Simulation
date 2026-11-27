@@ -70,4 +70,18 @@ public class EntityManager : MonoBehaviour
         // Position is free
         return true;
     }
+
+    // Returns every tracked entity of type T
+    public List<T> GetAll<T>() where T : Entity
+    {
+        List<T> result = new List<T>();
+        foreach (Entity entity in entities)
+        {
+            if (entity is T match)
+            {
+                result.Add(match);
+            }
+        }
+        return result;
+    }
 }

@@ -29,7 +29,7 @@ public class CaribouManager : MonoBehaviour
             Caribou caribou = entityManager.TrySpawn(caribouPrefab, transform);
             if (caribou != null)
             {
-                caribou.Init(wolfManager, playArea);
+                caribou.Init(wolfManager, playArea, entityManager);
                 caribous.Add(caribou);
             }
         }
