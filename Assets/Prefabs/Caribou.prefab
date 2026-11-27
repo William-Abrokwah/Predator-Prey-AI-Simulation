@@ -465,6 +465,12 @@ GameObject:
   - component: {fileID: 4803168687334861495}
   - component: {fileID: 5948388140513255111}
   - component: {fileID: 33917428905178676}
+  - component: {fileID: 4064196443680156335}
+  - component: {fileID: 3145708584517293741}
+  - component: {fileID: 8398143517535558756}
+  - component: {fileID: 4227922777707415835}
+  - component: {fileID: 3641717206654883656}
+  - component: {fileID: 7327223578696125177}
   m_Layer: 0
   m_Name: Caribou
   m_TagString: Untagged
@@ -504,6 +510,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74f08331e280def44b7fef61d9a544aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Caribou
+  radius: 1
+  threatRadius: 8
+  energyLossPerWolfPerSecond: 0.02
+  arrivalDistance: 0.5
+  idleTime: 3
 --- !u!195 &33917428905178676
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -526,6 +537,84 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &4064196443680156335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d87d4731c31e4c4f888d9de1538db5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleAction
+  cost: 1
+--- !u!114 &3145708584517293741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5c5eea12623bc547b06d64ccabe9394, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GoToMossAction
+  cost: 2
+--- !u!114 &8398143517535558756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d980150fc2fdbe459c4ad1aa39c845a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EatMossAction
+  cost: 1
+--- !u!114 &4227922777707415835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad096b350a82b1e4d83c54b26756ec1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FleeAction
+  cost: 3
+--- !u!114 &3641717206654883656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ad99e470d2a6614c93b22b91116a66e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GoToRifleAction
+  cost: 2
+--- !u!114 &7327223578696125177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8351289024328961165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95928da04c1e7b84cad6a4a1a1c55d58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShootWolfAction
+  cost: 1
 --- !u!1 &8474432615718366598
 GameObject:
   m_ObjectHideFlags: 0
