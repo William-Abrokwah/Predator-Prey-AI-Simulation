@@ -42,6 +42,20 @@ public class WorldState
         return true;
     }
 
+    // Number of facts in "conditions" who have a different value in this state
+    public int CountUnsatisfied(WorldState conditions)
+    {
+        int count = 0;
+        foreach (Fact fact in conditions.facts.Keys)
+        {
+            if (Get(fact) != conditions.Get(fact))
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
     // Returns a new state that is a copy of this one with
     // postconditions applied on top
     public WorldState Apply(WorldState postconditions)
