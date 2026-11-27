@@ -22,8 +22,8 @@ public class Wolf : Entity
     [SerializeField] private float wallMargin = 3f; // Distance from a wall at which the wolf starts turning away
     [SerializeField] private float treeAvoidRange = 2f; // Distance from a tree at which the wolf starts turning away
     [SerializeField] private float wolfAvoidRange = 1.5f; // Distance from another wolf at which the wolf starts turning away
-    [SerializeField] private float boundaryAvoidanceWeight = 3f; // Effect of boundary avoidance on movement
-    [SerializeField] private float treeAvoidanceWeight = 3f; // Effect of tree avoidance on movement
+    [SerializeField] private float boundaryAvoidanceWeight = 4f; // Effect of boundary avoidance on movement
+    [SerializeField] private float treeAvoidanceWeight = 4f; // Effect of tree avoidance on movement
     [SerializeField] private float wolfAvoidanceWeight = 2f; // Effect of wolf avoidance on movement
 
     [Header("Wolf Pack")]
@@ -33,6 +33,8 @@ public class Wolf : Entity
     [Header("Hunting")]
     [SerializeField] private float safeDistanceBuffer = 1f; // Wolf only moves closer or backs off when more than this far from the safe distance
     [SerializeField] private float followWeight = 2.5f; // Effect of following prey on movement
+    [SerializeField] private float surroundWeight = 2f; // Effect of surrounding prey on movement
+    [SerializeField] private float surroundSlowingRadius = 3f; // Wolf starts slowing down this close to the surround position
 
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
@@ -63,23 +65,38 @@ public class Wolf : Entity
         // Compute each weighted steering force
         Vector3 wanderForce = Vector3.zero;
         Vector3 followForce = Vector3.zero;
-        if (wolfManager.State == WolfManager.HuntState.Roaming)
+        Vector3 surroundForce = Vector3.zero;
+        Vector3 wolfCohesionForce = Vector3.zero;
+        Vector3 wolfAlignmentForce = Vector3.zero;
+
+        if (wolfManager.State == WolfManager.HuntState.Surrounding)
         {
-            wanderForce = Wander(Color.red) * wanderWeight;
+            surroundForce = SurroundPrey(Color.white) * surroundWeight;
         }
-        else if (wolfManager.State == WolfManager.HuntState.Following)
+        else
         {
-            followForce = FollowPrey(Color.white) * followWeight;
+            wolfCohesionForce = WolfPackCohesion(Color.cyan) * wolfCohesionWeight;
+            wolfAlignmentForce = WolfPackAlignment(Color.magenta) * wolfAlignmentWeight;
+
+            if (wolfManager.State == WolfManager.HuntState.Roaming)
+            {
+                wanderForce = Wander(Color.red) * wanderWeight;
+            }
+            else if (wolfManager.State == WolfManager.HuntState.Following)
+            {
+                followForce = FollowPrey(Color.white) * followWeight;
+            }
         }
 
         Vector3 boundaryForce = BoundaryAvoidance(Color.yellow) * boundaryAvoidanceWeight;
         Vector3 treeForce = EntityAvoidance(treeManager.Trees, treeAvoidRange, Color.green) * treeAvoidanceWeight;
         Vector3 wolfForce = EntityAvoidance(wolfManager.Wolves, wolfAvoidRange, Color.blue) * wolfAvoidanceWeight;
-        Vector3 wolfCohesionForce = WolfPackCohesion(Color.cyan) * wolfCohesionWeight;
-        Vector3 wolfAlignmentForce = WolfPackAlignment(Color.magenta) * wolfAlignmentWeight;
 
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
-        Vector3 steeringForce = wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce + wolfAlignmentForce + followForce;
+        Vector3 steeringForce = 
+            wanderForce + boundaryForce + treeForce + wolfForce 
+            + wolfCohesionForce + wolfAlignmentForce + followForce + surroundForce;
+
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
         // Apply steering force over time to velocity
@@ -295,5 +312,13 @@ public class Wolf : Entity
 
         Debug.DrawRay(transform.position, steeringForce * debugForceScale, debugColour);
         return steeringForce;
+    }
+
+    // Steer towards this wolf's spot on the ring around prey
+    private Vector3 SurroundPrey(Color debugColour)
+    {
+        Vector3 surroundPosition = wolfManager.GetSurroundPosition(this);
+        Debug.DrawLine(transform.position, surroundPosition, debugColour);
+        return Steering.Arrive(transform.position, surroundPosition, velocity, maxSpeed, surroundSlowingRadius);
     }
 }

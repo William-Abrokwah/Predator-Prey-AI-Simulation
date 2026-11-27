@@ -104,6 +104,18 @@ public class WolfManager : MonoBehaviour
         return null;
     }
 
+    // Returns a position on a circle around the target, 
+    // evenly spaced by the wolf's index in the pack.
+    public Vector3 GetSurroundPosition(Wolf wolf)
+    {
+        int index = wolves.IndexOf(wolf);
+        float angle = 2f * Mathf.PI * index / wolves.Count;
+
+        // Circle radius is the current safe distance
+        Vector3 surroundOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * GetSafeDistance();
+        return target.transform.position + surroundOffset;
+    }
+
     public Vector3 GetPackCenter()
     {
         // No wolves left, so there is no pack center

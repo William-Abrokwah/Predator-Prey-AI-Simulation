@@ -172,13 +172,15 @@ MonoBehaviour:
   wallMargin: 3
   treeAvoidRange: 2
   wolfAvoidRange: 1.5
-  boundaryAvoidanceWeight: 3
-  treeAvoidanceWeight: 3
+  boundaryAvoidanceWeight: 4
+  treeAvoidanceWeight: 4
   wolfAvoidanceWeight: 2
   wolfCohesionWeight: 2
   wolfAlignmentWeight: 2
   safeDistanceBuffer: 1
   followWeight: 3
+  surroundWeight: 2
+  surroundSlowingRadius: 3
   debugForceScale: 1
 --- !u!1 &2776026094293049696
 GameObject:
