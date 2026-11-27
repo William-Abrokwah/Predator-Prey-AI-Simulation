@@ -49,7 +49,7 @@ public class WolfManager : MonoBehaviour
         }
 
         // Consume the prey if any wolf has reached it while attacking
-        if (state == HuntState.Attacking && target != null && IsAnyWolfTouching(target))
+        if (state == HuntState.Attacking && target != null && target.IsTouchingAny(wolves, killReach))
         {
             caribouManager.Kill(target);
             target = null;
@@ -127,20 +127,6 @@ public class WolfManager : MonoBehaviour
         // Circle radius is the current safe distance
         Vector3 surroundOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * GetSafeDistance();
         return target.transform.position + surroundOffset;
-    }
-
-    // True if any wolf's circle touches the given caribou's circle (plus killReach)
-    private bool IsAnyWolfTouching(Caribou caribou)
-    {
-        foreach (Wolf wolf in wolves)
-        {
-            float distance = Vector3.Distance(wolf.transform.position, caribou.transform.position);
-            if (distance < wolf.Radius + caribou.Radius + killReach)
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     public Vector3 GetPackCenter()
