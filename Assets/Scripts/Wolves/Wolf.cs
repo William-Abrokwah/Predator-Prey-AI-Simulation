@@ -37,8 +37,15 @@ public class Wolf : Entity
     [SerializeField] private float attackWeight = 3f;   // Effect of attacking the prey on movement
     [SerializeField] private float surroundSlowingRadius = 3f; // Wolf starts slowing down this close to the surround position
 
+    [Header("Scatter")]
+    [SerializeField] private float scatterDuration = 3f;  // seconds spent fleeing after a gunshot
+    [SerializeField] private float scatterWeight = 4f;  // effect of fleeing the gunshot on movement
+
     [Header("Debug")]
     [SerializeField] private float debugForceScale = 1f;   // scales the drawn force lines
+
+    private float scatterTimer;  // time left scattering (0 = not scattering)
+    private Vector3 scatterFrom;  // where the gunshot came from
 
     // Current angle determining the wander target's position on the circle
     private float wanderAngle; // (radians)
@@ -70,8 +77,15 @@ public class Wolf : Entity
         Vector3 wolfCohesionForce = Vector3.zero;
         Vector3 wolfAlignmentForce = Vector3.zero;
         Vector3 attackForce = Vector3.zero;
+        Vector3 scatterForce = Vector3.zero;
 
-        if (wolfManager.State == WolfManager.HuntState.Attacking)
+        if (scatterTimer > 0f)
+        {
+            // Flee the gunshot instead of hunting or following the pack
+            scatterTimer -= Time.deltaTime;
+            scatterForce = Steering.Flee(transform.position, scatterFrom, velocity, maxSpeed) * scatterWeight;
+        }
+        else if (wolfManager.State == WolfManager.HuntState.Attacking)
         {
             attackForce = AttackPrey(Color.red) * attackWeight;
         }
@@ -101,7 +115,7 @@ public class Wolf : Entity
         // Combine the weighted steering forces and limit its magnitude by maxSteeringForce
         Vector3 steeringForce = 
             wanderForce + boundaryForce + treeForce + wolfForce + wolfCohesionForce 
-            + wolfAlignmentForce + followForce + surroundForce + attackForce;
+            + wolfAlignmentForce + followForce + surroundForce + attackForce + scatterForce;
 
         steeringForce = Vector3.ClampMagnitude(steeringForce, maxSteeringForce);
 
@@ -334,5 +348,12 @@ public class Wolf : Entity
         Vector3 preyPosition = wolfManager.Target.transform.position;
         Debug.DrawLine(transform.position, preyPosition, debugColour);
         return Steering.Seek(transform.position, preyPosition, velocity, maxSpeed);
+    }
+
+    // Called by WolfManager when this wolf hears a gunshot
+    public void Scatter(Vector3 shotPosition)
+    {
+        scatterFrom = shotPosition;
+        scatterTimer = scatterDuration;
     }
 }

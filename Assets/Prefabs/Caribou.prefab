@@ -515,6 +515,7 @@ MonoBehaviour:
   energyLossPerWolfPerSecond: 0.02
   arrivalDistance: 0.5
   lowEnergyThreshold: 0.5
+  eyeHeight: 0.5
 --- !u!195 &33917428905178676
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -578,6 +579,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EatMossAction
   cost: 1
+  eatTime: 1.5
+  energyRestored: 0.6
 --- !u!114 &4227922777707415835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -590,7 +593,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad096b350a82b1e4d83c54b26756ec1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FleeAction
-  cost: 3
+  cost: 4
   fleeDistance: 12
   centerPull: 1
 --- !u!114 &3641717206654883656
@@ -605,7 +608,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad99e470d2a6614c93b22b91116a66e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoToRifleAction
-  cost: 2
+  cost: 1
 --- !u!114 &7327223578696125177
 MonoBehaviour:
   m_ObjectHideFlags: 0

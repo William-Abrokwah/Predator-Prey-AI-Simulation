@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class Caribou : Entity
 {   
     // The goals a caribou can pursue, in priority order
-    public enum Goal { StaySafe, RestoreEnergy, Idle }
+    public enum Goal { StaySafe, RestoreEnergy, ArmSelf, Idle }
 
     // References set by Init / Awake
     private WolfManager wolfManager;
@@ -23,6 +23,9 @@ public class Caribou : Entity
 
     [Header("Planning")]
     [SerializeField] private float lowEnergyThreshold = 0.5f; // below this energy, the caribou wants to eat
+
+    [Header("Shooting")]
+    [SerializeField] private float eyeHeight = 0.5f;   // height of the line-of-sight check above the ground
 
     // State stuff
     private float energy = 1f;
@@ -117,7 +120,7 @@ public class Caribou : Entity
             .Set(Fact.AtMoss, IsTouchingAny(mosses))
             .Set(Fact.RifleAvailable, rifles.Count > 0)
             .Set(Fact.HasRifle, riflesCarried > 0)
-            .Set(Fact.WolfVisible, wolfManager.Wolves.Count > 0)  // temporary
+            .Set(Fact.WolfVisible, FindVisibleWolf() != null)
             .Set(Fact.Idling, false); // never already idling, so Idle gets planned
     }
 
@@ -132,6 +135,10 @@ public class Caribou : Entity
         {
             return Goal.RestoreEnergy;
         }
+        if (state.Get(Fact.RifleAvailable) && !state.Get(Fact.HasRifle))
+        {
+            return Goal.ArmSelf;
+        }
         return Goal.Idle;
     }
 
@@ -144,6 +151,8 @@ public class Caribou : Entity
                 return new WorldState().Set(Fact.WolvesNearby, false);
             case Goal.RestoreEnergy: 
                 return new WorldState().Set(Fact.LowEnergy, false);
+            case Goal.ArmSelf:
+                return new WorldState().Set(Fact.HasRifle, true);
             default:                 
                 return new WorldState().Set(Fact.Idling, true);
         }
@@ -227,5 +236,50 @@ public class Caribou : Entity
             currentPlan[currentActionIndex].End();
         }
         currentPlan = null;
+    }
+
+    // Called when walking over a rifle / firing one
+    public void PickUpRifle() { riflesCarried++; }
+    public void UseRifle() { riflesCarried--; }
+
+    // Returns the nearest wolf with no tree blocking the line of sight (any distance), or null
+    public Wolf FindVisibleWolf()
+    {
+        Wolf nearestVisible = null;
+        float nearestDistance = float.MaxValue;
+        foreach (Wolf wolf in wolfManager.Wolves)
+        {
+            float distance = Vector3.Distance(transform.position, wolf.transform.position);
+            if (distance < nearestDistance && HasLineOfSight(wolf.transform.position))
+            {
+                nearestVisible = wolf;
+                nearestDistance = distance;
+            }
+        }
+        return nearestVisible;
+    }
+
+    // True if no tree lies on the straight line between this caribou and the target
+    private bool HasLineOfSight(Vector3 target)
+    {
+        // Start the visibility check at the caribou's eye height
+        Vector3 from = transform.position + Vector3.up * eyeHeight;
+
+        // End the visibility check at the target's eye height
+        Vector3 to = target + Vector3.up * eyeHeight;
+
+        // Calculate the direction and distance from the caribou to the target
+        Vector3 direction = to - from;
+
+         // Cast a ray toward the target and check every object it hits
+        foreach (RaycastHit hit in Physics.RaycastAll(from, direction.normalized, direction.magnitude))
+        {
+            // If the ray hits a tree, the caribou's view of the target is blocked
+            if (hit.collider.GetComponentInParent<TreeObstacle>() != null)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 }

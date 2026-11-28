@@ -253,10 +253,13 @@ MonoBehaviour:
   treeManager: {fileID: 1079541565}
   wolfCount: 8
   packRadius: 5
+  scatterHearingRadius: 15
   caribouManager: {fileID: 288340526}
   sightRange: 10
   minSafeDistance: 3
   extraSafeDistance: 9
+  attackEnergyThreshold: 0.15
+  killReach: 0.3
 --- !u!1 &288340524
 GameObject:
   m_ObjectHideFlags: 0

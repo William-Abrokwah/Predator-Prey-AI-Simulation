@@ -14,6 +14,7 @@ public class WolfManager : MonoBehaviour
 
     [Header("Wolf Pack")]
     [SerializeField] private float packRadius = 5f;  // Wolves try to stay within this radius of the pack center
+    [SerializeField] private float scatterHearingRadius = 15f; // wolves this close to a gunshot scatter
 
     [Header("Hunting")]
     [SerializeField] private CaribouManager caribouManager;
@@ -127,6 +128,25 @@ public class WolfManager : MonoBehaviour
         // Circle radius is the current safe distance
         Vector3 surroundOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * GetSafeDistance();
         return target.transform.position + surroundOffset;
+    }
+
+    // Removes the wolf once the caribou shoots it
+    public void Kill(Wolf wolf)
+    {
+        wolves.Remove(wolf);
+        entityManager.Consume(wolf);
+    }
+
+    // Makes every wolf within hearing range of the gunshot flee from it for a while
+    public void Scatter(Vector3 shotPosition)
+    {
+        foreach (Wolf wolf in wolves)
+        {
+            if (Vector3.Distance(wolf.transform.position, shotPosition) < scatterHearingRadius)
+            {
+                wolf.Scatter(shotPosition);
+            }
+        }
     }
 
     public Vector3 GetPackCenter()

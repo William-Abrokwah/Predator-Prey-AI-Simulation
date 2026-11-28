@@ -12,6 +12,15 @@ public class ShootWolfAction : GoapAction
 
     public override ActionStatus Run()
     {
-        return ActionStatus.Succeeded; // temporary
+        Wolf target = caribou.FindVisibleWolf();
+        if (target == null)
+        {
+            return ActionStatus.Failed;  // no wolf in sight anymore
+        }
+
+        caribou.UseRifle();
+        caribou.WolfManager.Kill(target);
+        caribou.WolfManager.Scatter(transform.position);   // nearby wolves hear the shot
+        return ActionStatus.Succeeded;
     }
 }
