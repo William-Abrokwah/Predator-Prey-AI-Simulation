@@ -238,6 +238,22 @@ public class Caribou : Entity
         currentPlan = null;
     }
 
+    // Goal and plan as text, with the active action in [brackets], e.g. "StaySafe: GoToRifle > [ShootWolf]"
+    public string DescribePlan()
+    {
+        if (currentPlan == null)
+        {
+            return "Goal: " + currentGoal + " | no plan";
+        }
+
+        List<string> steps = new List<string>();
+        foreach (GoapAction action in currentPlan)
+        {
+            steps.Add(action.DisplayName);
+        }
+        return "Goal: " + currentGoal + " | Plan: " + string.Join(", ", steps) + " | Now: " + CurrentAction.DisplayName;
+    }
+
     // Called when walking over a rifle / firing one
     public void PickUpRifle() { riflesCarried++; }
     public void UseRifle() { riflesCarried--; }
