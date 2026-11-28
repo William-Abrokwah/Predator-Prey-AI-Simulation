@@ -9,4 +9,9 @@ public class ShootWolfAction : GoapAction
         Postconditions.Set(Fact.WolvesNearby, false); // The gunshot scatters the pack
         Postconditions.Set(Fact.HasRifle, false); // Each rifle works only once
     }
+
+    public override ActionStatus Run()
+    {
+        return ActionStatus.Succeeded; // temporary
+    }
 }

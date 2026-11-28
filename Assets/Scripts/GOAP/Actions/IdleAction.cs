@@ -6,4 +6,9 @@ public class IdleAction : GoapAction
         // No preconditions
         Postconditions.Set(Fact.Idling, true);
     }
+
+    public override ActionStatus Run()
+    {
+        return ActionStatus.Succeeded; // temporary
+    }
 }

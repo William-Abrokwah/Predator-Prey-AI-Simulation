@@ -3,30 +3,44 @@ using UnityEngine.AI;
 using System.Collections.Generic;
 
 public class Caribou : Entity
-{
-    // References set by Init
+{   
+    // The goals a caribou can pursue, in priority order
+    public enum Goal { StaySafe, RestoreEnergy, Idle }
+
+    // References set by Init / Awake
     private WolfManager wolfManager;
     private PlayArea playArea;
     private EntityManager entityManager;
+    private NavMeshAgent agent;
 
+    // Inspector settings
     [Header("Energy")]
     [SerializeField] private float threatRadius = 8f;
     [SerializeField] private float energyLossPerWolfPerSecond = 0.02f; 
 
     [Header("Movement")]
     [SerializeField] private float arrivalDistance = 0.5f; // close enough to count as arrived
-    [SerializeField] private float idleTime = 3f; // seconds to stand still after reaching a destination
 
     [Header("Planning")]
     [SerializeField] private float lowEnergyThreshold = 0.5f; // below this energy, the caribou wants to eat
 
-    private int riflesCarried; // rifles picked up and not yet fired
-    private NavMeshAgent agent;
+    // State stuff
     private float energy = 1f;
-    private float idleTimer;   // time left before picking the next destination
+    private int riflesCarried;  // rifles picked up and not yet fired
+
+    private List<GoapAction> availableActions;    // every action component on this caribou
+    private List<GoapAction> currentPlan;  // actions to do, in order (null = no plan)
+    private int currentActionIndex;               // which action in the plan is running
+    private Goal currentGoal;
     
+    // Public read-only access
     public float Energy => energy;
     public bool IsMoving => agent.velocity.magnitude > 0.05f;
+
+    public Goal CurrentGoal => currentGoal;
+    public IReadOnlyList<GoapAction> CurrentPlan => currentPlan;
+    public GoapAction CurrentAction => currentPlan != null ? currentPlan[currentActionIndex] : null;
+
 
     public void Init(WolfManager wolfManager, PlayArea playArea, EntityManager entityManager)
     {
@@ -38,12 +52,13 @@ public class Caribou : Entity
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        availableActions = new List<GoapAction>(GetComponents<GoapAction>());
     }
 
     private void Update()
     {
         DrainEnergy(); // Drains energy when wolves are nearby
-        TemporaryWander();
+        RunPlan();
     }
 
     // Count the # of wolves within threatRadius
@@ -90,32 +105,111 @@ public class Caribou : Entity
             .Set(Fact.Idling, false); // never already idling, so Idle gets planned
     }
 
-    // Choose most urgent goal. Safety first, then energy, otherwise idle
-    private WorldState ChooseGoal(WorldState state)
+    // Choose the most urgent goal. Safety first, then energy, otherwise idle
+    private Goal ChooseGoal(WorldState state)
     {
         if (state.Get(Fact.WolvesNearby))
         {
-            return new WorldState().Set(Fact.WolvesNearby, false);
+            return Goal.StaySafe;
         }
         if (state.Get(Fact.LowEnergy))
         {
-            return new WorldState().Set(Fact.LowEnergy, false);
+            return Goal.RestoreEnergy;
         }
-        return new WorldState().Set(Fact.Idling, true);
+        return Goal.Idle;
     }
 
-    private void TemporaryWander()
+    // The facts the planner must make true for each goal
+    private WorldState GoalConditions(Goal goal)
     {
-        // If path has been calculated, check if agent has arrived and set a new destination
-        bool arrived = !agent.pathPending && agent.remainingDistance < arrivalDistance;
-        if (arrived)
+        switch (goal)
         {
-            idleTimer -= Time.deltaTime;
-            if (idleTimer <= 0f)
+            case Goal.StaySafe:      
+                return new WorldState().Set(Fact.WolvesNearby, false);
+            case Goal.RestoreEnergy: 
+                return new WorldState().Set(Fact.LowEnergy, false);
+            default:                 
+                return new WorldState().Set(Fact.Idling, true);
+        }
+    }
+
+    // Re-read the world each frame, replan if needed, and then run the current action
+    private void RunPlan()
+    {
+        WorldState state = BuildWorldState();
+        Goal goal = ChooseGoal(state);
+
+        // Replan if there's no plan or the most urgent goal changed
+        if (currentPlan == null || goal != currentGoal)
+        {
+            StartNewPlan(state, goal);
+        }
+
+        // Stop if no plan was made (no way to reach the goal right now)
+        if (currentPlan == null)
+        {
+            return;
+        }
+        
+        // Get current action to be performed
+        GoapAction action = currentPlan[currentActionIndex];
+
+        // If the world changed, drop the plan and replan next frame
+        if (!state.Satisfies(action.Preconditions))
+        {
+            StopPlan();
+            return;
+        }
+
+        ActionStatus status = action.Run(); // Get action status
+        
+        if (status == ActionStatus.Succeeded)
+        {
+            action.End(); // End action if it succeeded
+
+            // If there are still actions left start the next one, 
+            // otherwise plan is complete
+            currentActionIndex++;
+            if (currentActionIndex < currentPlan.Count)
             {
-                agent.SetDestination(playArea.GetRandomPoint(Radius));
-                idleTimer = idleTime;
+                currentPlan[currentActionIndex].Begin();
+            }
+            else
+            {
+                currentPlan = null;
             }
         }
+        else if (status == ActionStatus.Failed)
+        {
+            StopPlan(); // Stop plan if action failed
+        }
+    }
+
+    // Plans for the goal and starts its first action
+    private void StartNewPlan(WorldState state, Goal goal)
+    {
+        StopPlan(); 
+        currentGoal = goal;
+        currentPlan = GoapPlanner.FindPlan(availableActions, state, GoalConditions(goal));
+        currentActionIndex = 0;
+
+        // If plan exists and has actions, call the first action's Begin() method
+        if (currentPlan != null && currentPlan.Count > 0)
+        {
+            currentPlan[0].Begin();
+        }
+    }
+
+    // Ends the current action in plan, if any, and drops the plan
+    private void StopPlan()
+    {   
+        // If plan exists and there is still an action at current index
+        // call the action's End() method
+        if (currentPlan != null && currentActionIndex < currentPlan.Count)
+        {
+            // Calls the currentAction's End() method
+            currentPlan[currentActionIndex].End();
+        }
+        currentPlan = null;
     }
 }

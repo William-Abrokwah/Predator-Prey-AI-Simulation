@@ -6,4 +6,9 @@ public class FleeAction : GoapAction
         Preconditions.Set(Fact.WolvesNearby, true);
         Postconditions.Set(Fact.WolvesNearby, false);
     }
+    
+    public override ActionStatus Run()
+    {
+        return ActionStatus.Succeeded; // temporary
+    }
 }

@@ -6,4 +6,9 @@ public class EatMossAction : GoapAction
         Preconditions.Set(Fact.AtMoss, true);
         Postconditions.Set(Fact.LowEnergy, false);
     }
+
+    public override ActionStatus Run()
+    {
+        return ActionStatus.Succeeded; // temporary
+    }
 }

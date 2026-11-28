@@ -6,4 +6,9 @@ public class GoToMossAction : GoapAction
         Preconditions.Set(Fact.MossAvailable, true);
         Postconditions.Set(Fact.AtMoss, true);
     }
+
+    public override ActionStatus Run()
+    {
+        return ActionStatus.Succeeded; // temporary
+    }
 }
