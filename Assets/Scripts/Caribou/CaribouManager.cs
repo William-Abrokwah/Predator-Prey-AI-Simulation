@@ -39,7 +39,6 @@ public class CaribouManager : MonoBehaviour
     public void Kill(Caribou caribou)
     {
         caribous.Remove(caribou);
-        entityManager.Unregister(caribou);
-        Destroy(caribou.gameObject);
+        entityManager.Consume(caribou);
     }
 }

@@ -84,4 +84,28 @@ public class EntityManager : MonoBehaviour
         }
         return result;
     }
+
+    // Returns the entity of type T closest to the position, or null if there are none
+    public T FindNearest<T>(Vector3 position) where T : Entity
+    {
+        T nearest = null;
+        float nearestDistance = float.MaxValue;
+        foreach (T candidate in GetAll<T>())
+        {
+            float distance = Vector3.Distance(position, candidate.transform.position);
+            if (distance < nearestDistance)
+            {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    // Removes an entity from the world entirely
+    public void Consume(Entity entity)
+    {
+        Unregister(entity);
+        Destroy(entity.gameObject);
+    }
 }
