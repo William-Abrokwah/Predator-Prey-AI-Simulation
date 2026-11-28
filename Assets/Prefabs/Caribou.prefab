@@ -514,7 +514,7 @@ MonoBehaviour:
   threatRadius: 8
   energyLossPerWolfPerSecond: 0.02
   arrivalDistance: 0.5
-  idleTime: 3
+  lowEnergyThreshold: 0.5
 --- !u!195 &33917428905178676
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -550,6 +550,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleAction
   cost: 1
+  wanderRange: 10
+  pauseTime: 3
 --- !u!114 &3145708584517293741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -589,6 +591,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FleeAction
   cost: 3
+  fleeDistance: 12
+  centerPull: 1
 --- !u!114 &3641717206654883656
 MonoBehaviour:
   m_ObjectHideFlags: 0

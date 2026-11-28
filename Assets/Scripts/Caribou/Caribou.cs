@@ -28,19 +28,23 @@ public class Caribou : Entity
     private float energy = 1f;
     private int riflesCarried;  // rifles picked up and not yet fired
 
-    private List<GoapAction> availableActions;    // every action component on this caribou
+    private List<GoapAction> availableActions;  // every action component on this caribou
     private List<GoapAction> currentPlan;  // actions to do, in order (null = no plan)
-    private int currentActionIndex;               // which action in the plan is running
+    private int currentActionIndex;  // which action in the plan is running
     private Goal currentGoal;
     
     // Public read-only access
     public float Energy => energy;
     public bool IsMoving => agent.velocity.magnitude > 0.05f;
+    public bool HasArrived => !agent.pathPending && agent.remainingDistance < arrivalDistance;
 
     public Goal CurrentGoal => currentGoal;
     public IReadOnlyList<GoapAction> CurrentPlan => currentPlan;
     public GoapAction CurrentAction => currentPlan != null ? currentPlan[currentActionIndex] : null;
 
+    public WolfManager WolfManager => wolfManager;
+    public PlayArea PlayArea => playArea;
+    public EntityManager EntityManager => entityManager;
 
     public void Init(WolfManager wolfManager, PlayArea playArea, EntityManager entityManager)
     {
@@ -59,6 +63,18 @@ public class Caribou : Entity
     {
         DrainEnergy(); // Drains energy when wolves are nearby
         RunPlan();
+    }
+
+    // Walk to a point on the NavMesh
+    public void MoveTo(Vector3 destination)
+    {
+        agent.SetDestination(destination);
+    }
+
+    // Stop walking and clear the destination
+    public void StopMoving()
+    {
+        agent.ResetPath();
     }
 
     // Count the # of wolves within threatRadius
